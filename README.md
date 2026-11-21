@@ -2,7 +2,7 @@
 
 Минималистичный сайт для управления домашними заданиями: предметы, сроки, календарь и статистика.
 React + TypeScript + Vite на фронтенде, Supabase (PostgreSQL + Auth + RLS) как backend,
-публикация через GitHub Pages + GitHub Actions.
+публикация через Cloudflare Pages.
 
 ## Возможности
 
@@ -20,8 +20,7 @@ React + TypeScript + Vite на фронтенде, Supabase (PostgreSQL + Auth +
 |---|---|
 | Frontend | React 19, TypeScript, Vite, React Router, Lucide Icons, обычный CSS |
 | Backend | Supabase: PostgreSQL, Auth, Row Level Security |
-| Hosting | GitHub Pages (frontend) + Supabase Cloud (backend) |
-| CI/CD | GitHub Actions: typecheck → build → deploy |
+| Hosting | Cloudflare Pages (frontend) + Supabase Cloud (backend) |
 
 ## Структура проекта
 
@@ -29,7 +28,7 @@ React + TypeScript + Vite на фронтенде, Supabase (PostgreSQL + Auth +
 homework-tracker/
 ├── public/
 │   ├── favicon.svg
-│   └── 404.html            # SPA-фолбэк для GitHub Pages
+│   └── _redirects           # SPA-фолбэк для Cloudflare Pages
 ├── src/
 │   ├── components/         # Sidebar, Header, HomeworkCard, HomeworkModal,
 │   │                       # SubjectCard, SubjectModal, Calendar, ProgressBar,
@@ -44,9 +43,8 @@ homework-tracker/
 │   ├── utils/              # date, stats
 │   └── styles/             # base, layout, pages
 ├── supabase/migrations/    # SQL-миграции
-├── .github/workflows/deploy.yml
 ├── .env.example
-└── vite.config.ts          # base: /homework-tracker/ для GitHub Pages
+└── vite.config.ts          # base: / для Cloudflare Pages
 ```
 
 ## Локальный запуск
@@ -100,30 +98,27 @@ npm run build      # production-сборка в dist/
 npm run preview    # предпросмотр production-сборки
 ```
 
-## Публикация на GitHub Pages
+## Публикация на Cloudflare Pages
 
-1. Создайте пустой репозиторий `homework-tracker` на GitHub и запушьте проект:
+Cloudflare Pages собирает сайт напрямую из GitHub-репозитория: `npm ci && npm run build`,
+вывод в `dist/`.
 
-   ```bash
-   git remote add origin https://github.com/USERNAME/homework-tracker.git
-   git push -u origin main
-   ```
-
-2. В репозитории: **Settings → Pages → Source = GitHub Actions**.
-3. Добавьте переменные сборки: **Settings → Secrets and variables → Actions →
-   Variables → New repository variable**:
+1. **GitHub**: репозиторий `mihailovskaanna93-prog/homework-tracker` (public), ветка `main`.
+2. **Cloudflare Dashboard → Pages → Get started → Import from GitHub** → выбрать репозиторий →
+   проект `homework-tracker`, ветка `main`.
+3. **Build command**: `npm ci && npm run build`
+4. **Build output directory**: `dist`
+5. **Root directory**: `/`
+6. **Environment variables** (Project settings → Environment variables):
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
+   (после создания проекта Supabase; пока пусто — сайт покажет экран настройки, а не демо-данные)
+7. После добавления переменных: **Deployments → Re-deploy current version**.
 
-   (для anon key можно использовать Secret — это публичный ключ, но он попадает
-   в бандл, поэтому Secret не даёт скрытия, только удобство.)
-4. В Supabase: **Authentication → URL Configuration → Site URL** =
-   `https://USERNAME.github.io/homework-tracker/` (для ссылок подтверждения e-mail).
-5. При пуше в `main` workflow `deploy.yml` выполнит typecheck, сборку и публикацию.
-   Сайт появится по адресу `https://USERNAME.github.io/homework-tracker/`.
+Сайт будет по адресу `https://homework-tracker.pages.dev/`.
 
-Прямые ссылки на внутренние маршруты работают через `404.html` (spa-github-pages):
-обновление страницы и открытие `/homework` не даёт 404.
+Прямые ссылки на внутренние маршруты (`/homework`) работают без 404: `public/_redirects`
+(`/* → /index.html`) — SPA fallback.
 
 ## Безопасность
 
