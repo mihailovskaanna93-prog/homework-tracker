@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Homework Tracker</title>
+    <script>
+      /* spa-github-pages: GitHub Pages отдаёт этот файл для несуществующих маршрутов,
+         скрипт перенаправляет на index.html с сохранением пути (?/homework → /homework) */
+      var pathSegmentsToKeep = 1; // /homework-tracker
+      (function (l) {
+        l.replace(
+          l.protocol +
+            '//' +
+            l.hostname +
+            (l.port ? ':' + l.port : '') +
+            l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') +
+            '/?/' +
+            l.pathname
+              .split('/')
+              .slice(1 + pathSegmentsToKeep)
+              .join('/')
+              .replace(/&/g, '~and~') +
+            (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+            l.hash
+        );
+      })(window.location);
+    </script>
+  </head>
+  <body></body>
+</html>
