@@ -2,7 +2,7 @@
 
 Минималистичный сайт для управления домашними заданиями: предметы, сроки, календарь и статистика.
 React + TypeScript + Vite на фронтенде, Supabase (PostgreSQL + Auth + RLS) как backend,
-публикация через Cloudflare Pages.
+публикация через Cloudflare Workers.
 
 ## Возможности
 
@@ -20,15 +20,14 @@ React + TypeScript + Vite на фронтенде, Supabase (PostgreSQL + Auth +
 |---|---|
 | Frontend | React 19, TypeScript, Vite, React Router, Lucide Icons, обычный CSS |
 | Backend | Supabase: PostgreSQL, Auth, Row Level Security |
-| Hosting | Cloudflare Pages (frontend) + Supabase Cloud (backend) |
+| Hosting | Cloudflare Workers (frontend) + Supabase Cloud (backend) |
 
 ## Структура проекта
 
 ```
 homework-tracker/
 ├── public/
-│   ├── favicon.svg
-│   └── _redirects           # SPA-фолбэк для Cloudflare Pages
+│   └── favicon.svg
 ├── src/
 │   ├── components/         # Sidebar, Header, HomeworkCard, HomeworkModal,
 │   │                       # SubjectCard, SubjectModal, Calendar, ProgressBar,
@@ -44,7 +43,8 @@ homework-tracker/
 │   └── styles/             # base, layout, pages
 ├── supabase/migrations/    # SQL-миграции
 ├── .env.example
-└── vite.config.ts          # base: / для Cloudflare Pages
+├── wrangler.jsonc           # конфиг деплоя в Cloudflare Workers (SPA-режим)
+└── vite.config.ts          # base: /
 ```
 
 ## Локальный запуск
@@ -98,27 +98,27 @@ npm run build      # production-сборка в dist/
 npm run preview    # предпросмотр production-сборки
 ```
 
-## Публикация на Cloudflare Pages
+## Публикация на Cloudflare Workers
 
-Cloudflare Pages собирает сайт напрямую из GitHub-репозитория: `npm ci && npm run build`,
-вывод в `dist/`.
+Сайт — статические ассеты (Vite → `dist/`), задеплоены в Worker `homework-tracker`
+по конфигу `wrangler.jsonc` (`assets.directory: ./dist`,
+`not_found_handling: single-page-application` — SPA-фолбэк, прямые ссылки без 404).
 
-1. **GitHub**: репозиторий `mihailovskaanna93-prog/homework-tracker` (public), ветка `main`.
-2. **Cloudflare Dashboard → Pages → Get started → Import from GitHub** → выбрать репозиторий →
-   проект `homework-tracker`, ветка `main`.
-3. **Build command**: `npm ci && npm run build`
-4. **Build output directory**: `dist`
-5. **Root directory**: `/`
-6. **Environment variables** (Project settings → Environment variables):
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-   (после создания проекта Supabase; пока пусто — сайт покажет экран настройки, а не демо-данные)
-7. После добавления переменных: **Deployments → Re-deploy current version**.
+**Адрес**: https://homework-tracker.mihailovskaanna93.workers.dev
 
-Сайт будет по адресу `https://homework-tracker.pages.dev/`.
+Код хранится в GitHub: `mihailovskaanna93-prog/homework-tracker` (ветка `main`).
 
-Прямые ссылки на внутренние маршруты (`/homework`) работают без 404: `public/_redirects`
-(`/* → /index.html`) — SPA fallback.
+```bash
+npx wrangler login   # один раз: авторизация в браузере
+npm ci
+npm run build        # собрать dist/
+npx wrangler deploy  # загрузить ассеты в Worker
+```
+
+Переменные сборки `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY` подставляются
+в `.env` перед `npm run build` (пока проект Supabase не создан — сайт показывает
+экран настройки, а не демо-данные). После добавления переменных пересоберите
+и задеплойте повторно.
 
 ## Безопасность
 
