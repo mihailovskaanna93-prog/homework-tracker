@@ -166,16 +166,6 @@ const ru = {
   'priority.low': 'Низкий',
   'priority.medium': 'Средний',
   'priority.high': 'Высокий',
-
-  'setup.title': 'Supabase не подключён',
-  'setup.hint': 'Проект готов, но не настроен backend. Выполните шаги:',
-  'setup.step1': 'Создайте проект на supabase.com/dashboard',
-  'setup.step2': 'Выполните SQL-миграцию supabase/migrations/0001_init.sql в SQL Editor',
-  'setup.step3': 'Скопируйте Project URL и anon key (Settings → API) в файл .env (см. .env.example)',
-  'setup.step4': 'Перезапустите dev-сервер: npm run dev',
-  'setup.docs': 'Подробнее — в README.md',
-
-  'preview.banner': 'Режим предпросмотра: данные хранятся только в этом браузере. Подключите Supabase для реального backend.',
 } as const;
 
 export type TKey = keyof typeof ru;
@@ -346,16 +336,6 @@ const en: Record<TKey, string> = {
   'priority.low': 'Low',
   'priority.medium': 'Medium',
   'priority.high': 'High',
-
-  'setup.title': 'Supabase is not connected',
-  'setup.hint': 'The project is ready but the backend is not configured. Steps:',
-  'setup.step1': 'Create a project at supabase.com/dashboard',
-  'setup.step2': 'Run the SQL migration supabase/migrations/0001_init.sql in the SQL Editor',
-  'setup.step3': 'Copy the Project URL and anon key (Settings → API) into .env (see .env.example)',
-  'setup.step4': 'Restart the dev server: npm run dev',
-  'setup.docs': 'Details are in README.md',
-
-  'preview.banner': 'Preview mode: data is stored only in this browser. Connect Supabase for a real backend.',
 };
 
 export const DICT: Record<Language, Record<TKey, string>> = { ru, en };

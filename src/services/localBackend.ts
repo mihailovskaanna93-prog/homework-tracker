@@ -1,7 +1,6 @@
 /**
- * Режим предпросмотра (только dev-сервер без Supabase).
- * Данные хранятся в localStorage текущего браузера: аккаунты, профиль,
- * предметы и задания. Не используется в production-сборке.
+ * Локальный backend: данные хранятся в localStorage текущего браузера —
+ * аккаунты, профиль, предметы и задания. Никаких сетевых запросов.
  */
 import type { Homework, Profile, Subject } from '../types';
 import { AppError } from './errors';

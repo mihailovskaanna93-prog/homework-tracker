@@ -57,7 +57,7 @@ export function Sidebar({ open, onNavigate }: Props) {
           {t(labelKey)}
         </NavLink>
       ))}
-      <div className="sidebar__footer">v1.0 · React + Supabase</div>
+      <div className="sidebar__footer">v1.0 · React + TypeScript</div>
     </nav>
   );
 }

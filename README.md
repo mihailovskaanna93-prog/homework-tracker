@@ -1,16 +1,16 @@
 # Homework Tracker
 
 Минималистичный сайт для управления домашними заданиями: предметы, сроки, календарь и статистика.
-React + TypeScript + Vite на фронтенде, Supabase (PostgreSQL + Auth + RLS) как backend,
+React + TypeScript + Vite на фронтенде, локальный backend на localStorage,
 публикация через Cloudflare Workers.
 
 ## Возможности
 
-- **Регистрация и вход** (Supabase Auth), сессия сохраняется после перезагрузки
+- **Регистрация и вход**: локальные аккаунты, сессия сохраняется после перезагрузки
 - **Задания**: создание, редактирование, удаление, статусы, приоритеты, поиск и фильтры
 - **Предметы**: CRUD, цвет и иконка, счётчики заданий
 - **Календарь**: месячная сетка, цветные индикаторы предметов, добавление на дату
-- **Статистика**: считается из базы данных, не из фиктивных чисел
+- **Статистика**: считается из реальных данных, не из фиктивных чисел
 - **Настройки**: тема (светлая/тёмная), язык (ru/en), формат даты, пароль, удаление аккаунта
 - **Адаптивность**: Desktop / Laptop / Tablet / Smartphone, боковое меню на мобильных
 
@@ -19,8 +19,8 @@ React + TypeScript + Vite на фронтенде, Supabase (PostgreSQL + Auth +
 | Слой | Технологии |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, React Router, Lucide Icons, обычный CSS |
-| Backend | Supabase: PostgreSQL, Auth, Row Level Security |
-| Hosting | Cloudflare Workers (frontend) + Supabase Cloud (backend) |
+| Backend | localStorage: аккаунты, профиль, предметы и задания — без сетевых запросов |
+| Hosting | Cloudflare Workers (статические ассеты) |
 
 ## Структура проекта
 
@@ -35,15 +35,13 @@ homework-tracker/
 │   ├── pages/              # Dashboard, Homework, CalendarPage, Subjects,
 │   │                       # Statistics, Settings, Login, Register
 │   ├── hooks/              # useAuth, useData, useI18n (контексты)
-│   ├── services/           # supabase, authService, homeworkService,
-│   │                       # subjectService, localBackend (preview), errors
+│   ├── services/           # localBackend (данные и auth), authService,
+│   │                       # homeworkService, subjectService, errors
 │   ├── i18n/               # словари ru/en
 │   ├── types/              # общие типы
 │   ├── utils/              # date, stats
 │   └── styles/             # base, layout, pages
-├── supabase/migrations/    # SQL-миграции
-├── .env.example
-├── wrangler.jsonc           # конфиг деплоя в Cloudflare Workers (SPA-режим)
+├── wrangler.jsonc          # конфиг деплоя в Cloudflare Workers (SPA-режим)
 └── vite.config.ts          # base: /
 ```
 
@@ -54,40 +52,9 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Без переменных окружения dev-сервер работает в **режиме предпросмотра**: данные
-хранятся в localStorage текущего браузера (аккаунт, предметы, задания) — удобно
-для разработки UI. В production-режиме без Supabase показывается экран настройки.
-Демо-данные в production не используются.
-
-## Настройка Supabase
-
-1. Создайте проект на [supabase.com/dashboard](https://supabase.com/dashboard).
-2. Откройте **SQL Editor** и выполните содержимое `supabase/migrations/0001_init.sql`.
-   Миграция создаёт таблицы `profiles`, `subjects`, `homework`, индексы, триггеры
-   и политики Row Level Security (каждый пользователь видит только свои данные).
-3. **Project Settings → API** → скопируйте `Project URL` и `anon public` key.
-4. Создайте файл `.env` по образцу `.env.example`:
-
-   ```
-   VITE_SUPABASE_URL=https://xxxx.supabase.co
-   VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
-   ```
-
-5. Перезапустите dev-сервер.
-
-> ⚠️ `service_role` key никогда не передаётся во frontend. Доступ к чужим данным
-> закрыт на уровне RLS, а не проверками клиента.
->
-> 💡 По умолчанию Supabase требует подтверждения e-mail при регистрации.
-> Для теста можно отключить это: **Authentication → Sign In / Providers → Email →
-> Confirm email = off**.
-
-## Environment variables
-
-| Переменная | Назначение |
-|---|---|
-| `VITE_SUPABASE_URL` | Project URL из Supabase API settings |
-| `VITE_SUPABASE_ANON_KEY` | Публичный anon/publishable key |
+Backend не требуется: аккаунты, профиль, предметы и задания хранятся в
+localStorage текущего браузера (`src/services/localBackend.ts`). Данные
+изолированы по пользователю и живут только в этом браузере.
 
 ## Команды
 
@@ -115,18 +82,16 @@ npm run build        # собрать dist/
 npx wrangler deploy  # загрузить ассеты в Worker
 ```
 
-Переменные сборки `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY` подставляются
-в `.env` перед `npm run build` (пока проект Supabase не создан — сайт показывает
-экран настройки, а не демо-данные). После добавления переменных пересоберите
-и задеплойте повторно.
+## Данные и безопасность
 
-## Безопасность
+- Все данные хранятся только в localStorage браузера — сетевых запросов нет
+- Каждый аккаунт имеет свой изолированный набор данных (`ht.data.<userId>`)
+- Удаление аккаунта в настройках удаляет его данные вместе с ним
+- Пароли хранятся в localStorage этого браузера: это демо-backend,
+  не используйте для него реальные пароли
 
-- RLS включён на всех трёх таблицах; политики `auth.uid() = user_id`
-- При вставке/обновлении задания проверяется, что `subject_id` принадлежит тому же пользователю
-- Каскадное удаление: аккаунт → профиль, предметы и задания (`ON DELETE CASCADE`)
-- Удаление аккаунта — SQL-функция `delete_my_account()` (security definer), без service_role key
-- Пароли хранит только Supabase Auth
+> 💡 Данные привязаны к браузеру и устройству: очистка данных сайта удалит
+> аккаунты. Это осознанный компромисс «простого backend» без сервера.
 
 ## Статусы и приоритеты
 
@@ -134,8 +99,6 @@ npx wrangler deploy  # загрузить ассеты в Worker
 |---|---|
 | Статус | `not_started` (Не начато), `in_progress` (В процессе), `completed` (Выполнено) |
 | Приоритет | `low` (Низкий), `medium` (Средний), `high` (Высокий) |
-
-Значения ограничены `CHECK`-ограничениями в базе данных.
 
 ## Дизайн
 

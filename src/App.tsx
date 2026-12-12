@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, GraduationCap } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
 import { useI18n } from './hooks/useI18n';
-import { backendMode } from './services/supabase';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { LoadingState } from './components/LoadingState';
@@ -17,30 +15,6 @@ import { Settings } from './pages/Settings';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import type { TKey } from './i18n/strings';
-
-/** Экран настройки: production-сборка без переменных Supabase. */
-function SetupScreen() {
-  const { t } = useI18n();
-  return (
-    <div className="setup">
-      <div className="card setup__card">
-        <div className="auth__brand">
-          <GraduationCap size={20} aria-hidden="true" />
-          {t('app.name')}
-        </div>
-        <h1>{t('setup.title')}</h1>
-        <p className="form-hint">{t('setup.hint')}</p>
-        <ol className="setup__list">
-          <li>{t('setup.step1')}</li>
-          <li>{t('setup.step2')}</li>
-          <li>{t('setup.step3')}</li>
-          <li>{t('setup.step4')}</li>
-        </ol>
-        <p className="form-hint">{t('setup.docs')}</p>
-      </div>
-    </div>
-  );
-}
 
 const PAGE_TITLES: Record<string, TKey> = {
   '/': 'nav.dashboard',
@@ -69,12 +43,6 @@ function AppLayout({ children, titleKey }: { children: React.ReactNode; titleKey
         <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} aria-hidden="true" />
       )}
       <div className="main">
-        {backendMode === 'local' && (
-          <div className="preview-banner">
-            <AlertTriangle size={15} aria-hidden="true" />
-            {t('preview.banner')}
-          </div>
-        )}
         <Header title={t(titleKey)} onOpenMenu={() => setMenuOpen(true)} />
         <div className="main__inner">{children}</div>
       </div>
@@ -210,11 +178,6 @@ export function App() {
       navigate('/', { replace: true });
     }
   }, [initializing, user, navigate]);
-
-  // Production-сборка без Supabase — экран настройки вместо приложения.
-  if (backendMode === 'unconfigured') {
-    return <SetupScreen />;
-  }
 
   return <AppRoutes />;
 }
